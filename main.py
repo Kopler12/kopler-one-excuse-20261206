@@ -31,6 +31,15 @@ def main() -> int:
     os.makedirs("/output", exist_ok=True)
     with open("/output/entry.txt", "w", encoding="utf-8") as f:
         f.write(text)
+    # Read the file straight back and compare it with what we meant to
+    # store. Writing can silently go wrong (a full disk, a bad path), and
+    # a quiet mismatch here would be worse than a loud failure.
+    with open("/output/entry.txt", encoding="utf-8") as f:
+        stored = f.read()
+    if stored != text:
+        print("error: entry.txt on disk does not match the entry",
+              file=sys.stderr)
+        return 1
     print(f"Wrote {len(text)} chars to /output/entry.txt")
     return 0
 
